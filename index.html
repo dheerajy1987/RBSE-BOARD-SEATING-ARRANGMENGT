@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RBSE Board Centre Seating Arrangement System v2.6</title>
+
+  <!-- GitHub Pages & WhatsApp Share Preview (Open Graph) -->
+  <meta name="description" content="राजस्थान बोर्ड (RBSE) परीक्षा केंद्रों के लिए निःशुल्क, 100% ऑफ़लाइन स्मार्ट सिटिंग प्लान, सिनेमा-हॉल प्रीव्यू, गोप. प्रपत्र-22 वीक्षक ड्यूटी रोस्टर और 11 आधिकारिक परीक्षा प्रपत्र।" />
+  <meta property="og:title" content="RBSE Board Centre Seating Arrangement System v2.6" />
+  <meta property="og:description" content="राजस्थान के सभी परीक्षा केंद्रों के लिए निःशुल्क वेब ऐप — PDF से ऑटो सीटिंग, सिनेमा हॉल प्रीव्यू, गोप. प्रपत्र-22 वीक्षक ड्यूटी व 11 बोर्ड रजिस्टर।" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#312e81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="RBSE Seating" />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23312e81'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28' font-family='sans-serif' font-weight='bold'%3ERB%3C/text%3E%3C/svg%3E" />
+
+  <!-- Modular Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- PDF.js via HTTPS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <div>
+      <h2>RBSE बोर्ड सिटिंग सिस्टम v2.6</h2>
+      <div style="font-size:11px;opacity:.85" id="mob-centre-badge">100% ऑफ़लाइन • निःशुल्क</div>
+    </div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#fff" onclick="exportBackupJSON()">💾 बैकअप</button>
+  </header>
+
+  <!-- Desktop Left Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">RBSE</div>
+      <div>
+        <h1>RBSE सिटिंग सिस्टम</h1>
+        <span>RBSE Rule Engine v2.6</span>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-btn active" onclick="switchTab(0)" data-tab="0"><span class="ico">🏠</span> परिचय व निर्देश (Home)</button>
+      <button class="nav-btn" onclick="switchTab(1)" data-tab="1"><span class="ico">📂</span> डेटा अपलोड (Schools)</button>
+      <button class="nav-btn" onclick="switchTab(2)" data-tab="2"><span class="ico">🏫</span> केंद्र, कक्ष व स्टाफ (Rooms)</button>
+      <button class="nav-btn" onclick="switchTab(3)" data-tab="3"><span class="ico">📅</span> टाइम-टेबल (Timetable)</button>
+      <button class="nav-btn" onclick="switchTab(4)" data-tab="4"><span class="ico">🪑</span> सीटिंग व ड्यूटी (Seating)</button>
+      <button class="nav-btn" onclick="switchTab(5)" data-tab="5"><span class="ico">🖨️</span> प्रिंट व रिपोर्ट (Print Desk)</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>🔒 100% ऑफ़लाइन (Zero-Server)</div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button class="btn btn-sm" style="flex:1;background:rgba(255,255,255,0.15);color:#fff" onclick="exportBackupJSON()">💾 JSON बैकअप</button>
+        <button class="btn btn-sm" style="flex:1;background:rgba(255,255,255,0.15);color:#fff" onclick="document.getElementById('json-restore-inp').click()">📥 रीस्टोर</button>
+      </div>
+      <input type="file" id="json-restore-inp" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
+    </div>
+  </aside>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn active" onclick="switchTab(0)" data-tab="0"><span class="ico">🏠</span>होम</button>
+      <button class="bnav-btn" onclick="switchTab(1)" data-tab="1"><span class="ico">📂</span>स्कूल</button>
+      <button class="bnav-btn" onclick="switchTab(2)" data-tab="2"><span class="ico">🏫</span>कक्ष</button>
+      <button class="bnav-btn" onclick="switchTab(3)" data-tab="3"><span class="ico">📅</span>समय</button>
+      <button class="bnav-btn" onclick="switchTab(4)" data-tab="4"><span class="ico">🪑</span>सीटिंग</button>
+      <button class="bnav-btn" onclick="switchTab(5)" data-tab="5"><span class="ico">🖨️</span>प्रिंट</button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="main">
+
+    <!-- ==================== TAB 0: HOME ==================== -->
+    <section id="tab-0" class="tab-pane active">
+      <details class="guide-box" open>
+        <summary>💡 इस टैब के निर्देश (How to Use — Quick Start)</summary>
+        <div class="guide-content">
+          <p><strong>राजस्थान के सभी बोर्ड परीक्षा केंद्र प्रभारियों के लिए 4 सरल चरण:</strong></p>
+          <ul>
+            <li><strong>चरण 1 (डेटा अपलोड):</strong> हर स्कूल का कार्ड जोड़ें और RBSE Nominal Roll PDF (या संकाय-वार रेंज) अपलोड करें। नीचे सभी स्कूलों की <b>मास्टर समरी</b> अपने-आप बन जाएगी।</li>
+            <li><strong>चरण 2 (केंद्र, कक्ष व स्टाफ):</strong> कक्ष सेट करें और <b>वीक्षक स्टाफ सूची</b> में विषय, पदस्थापन, मोबाइल व ई-मेल भरें (गोप. प्रपत्र-22 के अनुसार विषय-प्रतिबंध स्वतः लागू होगा)।</li>
+            <li><strong>चरण 3 (सीटिंग व ड्यूटी रोस्टर):</strong> एक ही तारीख़ के एकाधिक विषयों की संयुक्त सीटिंग, कम छात्रों पर <b>Auto-Spread</b> और सिनेमा-हॉल प्रीव्यू के साथ ड्यूटी रोस्टर बनाएं।</li>
+            <li><strong>चरण 4 (प्रिंट डेस्क):</strong> A4 पेपर पर सभी <b>11 आधिकारिक बोर्ड प्रपत्र</b> (वीक्षक निर्देश पावती शीट व गणित ग्राफ-पेपर अलर्ट सहित) 1-क्लिक में प्रिंट करें।</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="card" style="background:linear-gradient(135deg,#312e81,#4338ca);color:#fff;border:none">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+          <div>
+            <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:8px">🔒 100% डेटा प्राइवेसी • गोप. प्रपत्र-22 नियम युक्त v2.6</span>
+            <h2 style="font-size:22px;margin-bottom:6px">RBSE Board Centre Seating Arrangement System</h2>
+            <p style="font-size:13.5px;opacity:0.92;max-width:680px">
+              आपके द्वारा अपलोड की गई Nominal Roll PDF और छात्रों का सारा डेटा केवल आपके अपने मोबाइल/कंप्यूटर में ही प्रोसेस और सेव होता है—कहीं ऑनलाइन सर्वर पर नहीं जाता।
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" style="background:#fff;color:var(--primary)" onclick="switchTab(1)">🚀 कार्य शुरू करें</button>
+            <button class="btn btn-wa" onclick="shareOnWhatsApp()">📲 WhatsApp पर शेयर करें</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Dashboard Stats -->
+      <div class="grid-4" style="margin-bottom:14px">
+        <div class="stat-card"><div class="stat-val" id="st-schools">0</div><div class="stat-lbl">कुल विद्यालय (Schools)</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-10">0</div><div class="stat-lbl">कक्षा 10 सक्रिय (Class 10)</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-12">0</div><div class="stat-lbl">कक्षा 12 सक्रिय (Class 12)</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-rooms">0</div><div class="stat-lbl">सक्रिय कक्ष क्षमता (Active Seats)</div></div>
+      </div>
+
+      <!-- Shift-wise Live Summary Bar -->
+      <div class="shift-bar" id="home-shift-bar"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">👨‍🏫 निर्माता व संपर्क विवरण (Creator Info)</div></div>
+          <p style="font-size:14px;line-height:1.7">
+            <strong>धीरज कुमार यादव</strong><br>
+            व्याख्याता (रसायन विज्ञान)<br>
+            महात्मा गांधी राजकीय विद्यालय, देवलखास<br>
+            ब्लॉक: पालदेवल, ज़िला: डूंगरपुर (राजस्थान)<br>
+            📧 ईमेल: <a href="mailto:dheerajy87@gmail.com" style="color:var(--primary-light);font-weight:700">dheerajy87@gmail.com</a>
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <a class="btn btn-primary btn-sm" href="https://forms.gle/e7DYhqVxmD4nfCt1A" target="_blank" rel="noopener">📝 सुझाव / फ़ीडबैक दें (Google Form)</a>
+            <button class="btn btn-wa btn-sm" onclick="shareOnWhatsApp()">📲 शिक्षक ग्रुप में शेयर करें</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">💾 डेटा बैकअप व सुरक्षा (Backup & Export)</div></div>
+          <p style="font-size:13.5px;color:var(--slate-700);margin-bottom:12px">
+            सुरक्षित नेमस्पेस <code class="mono">rbse_centre_v1_*</code> के कारण यह ऐप आपके पुराने लोकल स्कूल ऐप के डेटा से कभी नहीं टकराता।
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="exportBackupJSON()">💾 JSON बैकअप</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('json-restore-inp').click()">📥 JSON रीस्टोर</button>
+            <button class="btn btn-outline btn-sm" onclick="exportStudentsCSV()">📊 CSV एक्सपोर्ट</button>
+            <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑️ सारा डेटा रीसेट</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: SCHOOLS & DATA UPLOAD ==================== -->
+    <section id="tab-1" class="tab-pane">
+      <details class="guide-box">
+        <summary>💡 इस टैब के निर्देश (How to Use — डेटा अपलोड)</summary>
+        <div class="guide-content">
+          <ul>
+            <li><strong>+ नया स्कूल जोड़ें:</strong> केंद्र पर आवंटित प्रत्येक स्कूल के लिए अलग कार्ड बनाएं और PDF/Range से डेटा सेव करें।</li>
+            <li><strong>संकाय-वार रेंज (Arts / Science / Commerce):</strong> यदि PDF उपलब्ध न हो तो मैन्युअल रेंज में संकाय चुनकर रोल नंबर जोड़ सकते हैं।</li>
+            <li><strong>सभी स्कूलों की समरी:</strong> नीचे <b>"सभी विद्यालयों की समेकित समरी"</b> टेबल में हर स्कूल की रोल नंबर रेंज व कुल छात्र एक साथ दिखेंगे।</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏫 केंद्र से संबद्ध विद्यालय (Schools List)</div>
+          <button class="btn btn-primary" onclick="addNewSchoolCard()">➕ नया स्कूल जोड़ें (Add School)</button>
+        </div>
+        <div id="schools-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 सभी विद्यालयों की समेकित समरी (All Schools Summary)</div>
+          <span class="badge badge-indigo" id="summary-total-badge">0 छात्र</span>
+        </div>
+        <div class="table-wrap" id="schools-summary-table"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔍 सर्च रोल नंबर / SH.ID (Student Search, Swap M/F & NSO)</div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <input type="text" id="search-student-inp" placeholder="रोल नंबर, SH.ID या छात्र का नाम लिखें..." style="flex:1;min-width:220px" oninput="searchStudents()" />
+          <select id="search-filter-class" style="width:160px" onchange="searchStudents()">
+            <option value="ALL">सभी कक्षाएं (All)</option>
+            <option value="10">कक्षा 10 (Class 10)</option>
+            <option value="12">कक्षा 12 (Class 12)</option>
+            <option value="NSO">केवल NSO छात्र</option>
+          </select>
+        </div>
+        <div id="search-results">
+          <p style="font-size:13px;color:var(--slate-500)">ऊपर रोल नंबर या नाम लिखें—यहाँ छात्र का पूरा बायोडाटा, विषय कोड, Swap M/F और NSO बटन दिखाई देंगे।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CENTRE, ROOMS & INVIGILATOR STAFF ==================== -->
+    <section id="tab-2" class="tab-pane">
+      <details class="guide-box">
+        <summary>💡 इस टैब के निर्देश (How to Use — केंद्र, कक्ष व गोप. प्रपत्र-22 स्टाफ)</summary>
+        <div class="guide-content">
+          <ul>
+            <li><b>विषय-प्रतिबंध नियम (गोप. प्रपत्र-22, बिंदु 1-ब):</b> हर वीक्षक का <b>अध्यापन विषय कोड</b> चुनें—जिस दिन उस विषय की परीक्षा होगी, सॉफ्टवेयर उस शिक्षक को स्वतः ड्यूटी से मुक्त कर देगा।</li>
+            <li><b>निकट संबंधी (Relative):</b> यदि किसी शिक्षक का निकट संबंधी केंद्र पर परीक्षा दे रहा हो, तो <b>संबंधी?</b> पर टिक करें—उनकी ड्यूटी स्वतः नहीं लगेगी।</li>
+            <li><b>पावती रिकॉर्ड:</b> पदस्थापन, मोबाइल नं. व ई-मेल भरने पर प्रिंट डेस्क से सीधे आधिकारिक <b>पावती शीट (प्रपत्र-22)</b> निकल जाएगी।</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏛️ परीक्षा केंद्र का विवरण (Centre Details)</div>
+          <button class="btn btn-success btn-sm" onclick="saveCentreDetails()">💾 विवरण सेव करें (Save)</button>
+        </div>
+        <div class="grid-3">
+          <div><label>केंद्र कोड (Centre Code)</label><input type="text" id="c-code" placeholder="उदा. 11029" class="mono" /></div>
+          <div><label>परीक्षा केंद्र का नाम (Centre Name)</label><input type="text" id="c-name" placeholder="उदा. रा.उ.मा.वि. पालदेवल, डूंगरपुर" /></div>
+          <div><label>परीक्षा नाम व वर्ष (Exam Title)</label><input type="text" id="c-exam" placeholder="उदा. माध्यमिक / उच्च माध्यमिक बोर्ड परीक्षा 2027" /></div>
+          <div><label>केंद्राधीक्षक का नाम (Centre Superintendent)</label><input type="text" id="c-sup" placeholder="नाम लिखें" /></div>
+          <div><label>परीक्षा प्रभारी / प्रथम सहायक (Exam Incharge)</label><input type="text" id="c-inc" placeholder="नाम लिखें" /></div>
+          <div><label>आदेश क्रमांक (Duty Order Dispatch No.)</label><input type="text" id="c-order" placeholder="उदा. RBSE/11029/2027/01" class="mono" /></div>
+        </div>
+        <div class="logo-preview-bar">
+          <img id="centre-logo-preview" alt="RBSE Official Logo" />
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:var(--primary)">🏛️ स्थायी आधिकारिक RBSE लोगो (Permanent White-BG Logo)</div>
+            <div style="font-size:11.5px;color:var(--slate-500)">साफ़ सफ़ेद बैकग्राउंड वाला माध्यमिक शिक्षा बोर्ड, राजस्थान का आधिकारिक लोगो स्थायी रूप से लॉक है — सभी A4 प्रिंट प्रपत्रों पर स्वतः छपेगा।</div>
+          </div>
+          <span class="badge-perm-logo">✅ Permanent</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🚪 परीक्षा कक्ष अलॉटमेंट (Rooms & Row-wise Allotment)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="addQuickRooms(5, 24)">⚡ 5 बोर्ड कक्ष (24 सीट / 4×6)</button>
+            <button class="btn btn-outline btn-sm" onclick="addQuickRooms(1, 48)">🏛️ 1 बड़ा हॉल (48 सीट / 6×8)</button>
+            <button class="btn btn-primary btn-sm" onclick="addRoom()">➕ नया कक्ष जोड़ें</button>
+          </div>
+        </div>
+        <div id="rooms-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👨‍🏫 वीक्षक एवं स्टाफ सूची (RBSE प्रपत्र-22 + ऑन-ड्यूटी लॉग)</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="downloadStaffTemplateCSV()">📥 Excel/CSV टेम्पलेट</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer">
+              📤 CSV अपलोड
+              <input type="file" accept=".csv,.txt" style="display:none" onchange="uploadStaffCSV(event)" />
+            </label>
+            <button class="btn btn-outline btn-sm" onclick="toggleStaffImportPanel()">🔗 Google Sheet / बल्क पेस्ट</button>
+            <button class="btn btn-outline btn-sm" onclick="addSampleStaff()">⚡ 8 वीक्षक</button>
+            <button class="btn btn-primary btn-sm" onclick="addStaffMember()">➕ नया कार्मिक</button>
+          </div>
+        </div>
+
+        <div id="staff-import-panel" class="staff-import-panel" style="display:none">
+          <div class="grid-2">
+            <div>
+              <label>1. Google Sheet / Excel से कॉपी-पेस्ट (Smart Bulk Paste):</label>
+              <textarea id="staff-bulk-paste" placeholder="निर्धारित फ़ॉर्मेट में पेस्ट करें (EmpID, Name, Post, SubjectCode, School, Mobile, Email, Role, Relative)..." style="min-height:92px;font-size:12px" class="mono"></textarea>
+              <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="importStaffFromBulkText()">✅ पेस्ट डेटा जोड़ें (Import)</button>
+            </div>
+            <div>
+              <label>2. Google Sheet लाइव लिंक से 1-क्लिक सिंक (Publish to Web → CSV):</label>
+              <input type="text" id="staff-gsheet-url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" style="margin-bottom:8px;font-size:12px" />
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                <button class="btn btn-success btn-sm" onclick="syncStaffFromGoogleSheet()">🔄 Google Sheet से सिंक करें</button>
+                <button class="btn btn-outline btn-sm" type="button" onclick="openGSheetGuideModal()">❓ Google Sheet कैसे बनाएँ व शेयर करें?</button>
+              </div>
+              <div style="font-size:11px;color:var(--slate-500);margin-top:6px">
+                सुझाव: पहले ऊपर से <b>📥 Excel/CSV टेम्पलेट</b> डाउनलोड करें—उसी निर्धारित फ़ॉर्मेट में क्लर्क Excel या Google Sheet में डेटा भर सकते हैं।
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="staff-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TIMETABLE ==================== -->
+    <section id="tab-3" class="tab-pane">
+      <details class="guide-box">
+        <summary>💡 इस टैब के निर्देश (How to Use — टाइम-टेबल)</summary>
+        <div class="guide-content">
+          <ul>
+            <li>बाईं ओर बोर्ड टाइम-टेबल की इमेज या PDF अपलोड करके देखते हुए दाईं ओर तारीख़, पारी (Shift), कक्षा और विषय कोड भरें।</li>
+            <li><b>एक ही तारीख़ पर एकाधिक विषय (जैसे 12वीं इतिहास + रसायन विज्ञान):</b> दोनों को एक ही तारीख़ व पारी में जोड़ें—सीटिंग टैब में उनका <b>संयुक्त विकल्प</b> अपने-आप बन जाएगा।</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="split-tt">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🖼️ बोर्ड टाइम-टेबल प्रीव्यू (Reference)</div>
+            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer">
+              📎 इमेज / PDF चुनें
+              <input type="file" accept="image/*,.pdf" style="display:none" onchange="previewTimetableFile(event)" />
+            </label>
+          </div>
+          <div class="preview-box" id="tt-preview">
+            <div style="color:var(--slate-500);font-size:13px">यहाँ बोर्ड टाइम-टेबल की फ़ोटो या PDF अपलोड करें ताकि देखकर एंट्री करना आसान रहे।</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📅 परीक्षा कार्यक्रम जोड़ें (Add Exam Date)</div></div>
+          <div class="grid-2" style="margin-bottom:12px">
+            <div><label>परीक्षा दिनांक (Exam Date)</label><input type="date" id="tt-date" /></div>
+            <div>
+              <label>पारी / शिफ्ट (Shift)</label>
+              <select id="tt-shift">
+                <option value="प्रथम पारी (08:30 - 11:45 AM)">प्रथम पारी (08:30 - 11:45 AM)</option>
+                <option value="द्वितीय पारी (02:00 - 05:15 PM)">द्वितीय पारी (02:00 - 05:15 PM)</option>
+              </select>
+            </div>
+            <div>
+              <label>कक्षा (Class)</label>
+              <select id="tt-class">
+                <option value="10">कक्षा 10 (Secondary)</option>
+                <option value="12">कक्षा 12 (Sr. Secondary)</option>
+              </select>
+            </div>
+            <div>
+              <label>विषय कोड व नाम (Subject Code)</label>
+              <input type="text" id="tt-subject" list="rbse-subjects-list" placeholder="कोड चुनें या लिखें (उदा. 002)" />
+              <datalist id="rbse-subjects-list"></datalist>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="addTimetableEntry()">➕ टाइम-टेबल में जोड़ें (Add Entry)</button>
+
+          <div class="table-wrap" style="margin-top:16px">
+            <table>
+              <thead><tr><th>दिनांक (Date)</th><th>कक्षा</th><th>विषय व पारी</th><th>हटाएं</th></tr></thead>
+              <tbody id="tt-list-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SEATING & DUTY ROSTER ==================== -->
+    <section id="tab-4" class="tab-pane">
+      <details class="guide-box">
+        <summary>💡 इस टैब के निर्देश (How to Use — सिनेमा-हॉल प्रीव्यू व वीक्षक ड्यूटी)</summary>
+        <div class="guide-content">
+          <ul>
+            <li><b>तिथि-आधारित संयुक्त सीटिंग:</b> एक ही तारीख़ व पारी में कई विषय होने पर उन्हें एक साथ मिक्स करके बैठा सकते हैं (जैसे इतिहास + रसायन विज्ञान)।</li>
+            <li><b>↔️ Auto-Spread (Gap Seating):</b> आख़िरी कक्ष या हॉल में छात्र कम होने पर यह उन्हें एक कोने में चिपकाने के बजाय बीच में खाली बेंच छोड़कर पूरे कमरे में बराबर फैला देता है।</li>
+            <li><b>गोप. प्रपत्र-22 ऑटो विषय-प्रतिबंध:</b> उस दिन के विषय को पढ़ाने वाले शिक्षक व निकट संबंधी वाले शिक्षक ड्यूटी से स्वतः मुक्त दिखेंगे।</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="shift-bar" id="seating-shift-bar"></div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">⚙️ स्मार्ट बोर्ड सीटिंग व ड्यूटी इंजन (Smart Auto-Allocation)</div></div>
+        <div class="grid-3" style="margin-bottom:12px">
+          <div>
+            <label>परीक्षा / तिथि-संयुक्त / ऑटो डेट-ग्रुप चुनें</label>
+            <select id="seat-source"></select>
+          </div>
+          <div>
+            <label>सीटिंग पैटर्न (Seating Pattern)</label>
+            <select id="seat-mode">
+              <option value="proportional_alt">🛡️ स्मार्ट आनुपातिक कॉलम-मिक्स (Proportional Anti-Adjacent)</option>
+              <option value="checkerboard">♟️ 2D एंटी-चीटिंग चेकरबोर्ड (Checkerboard Mix)</option>
+              <option value="sequential">🔢 क्रमवार (Sequential Roll No.)</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn btn-primary" style="width:100%" onclick="generateSeatingPlan()">⚡ सीटिंग व ड्यूटी बनाएं</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--slate-700)">
+          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer">
+            <input type="checkbox" id="opt-flip-rooms" checked /> 🔄 Room Flipping
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer">
+            <input type="checkbox" id="opt-split-series" checked /> 🔀 Auto-Series पूल
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer">
+            <input type="checkbox" id="opt-auto-spread" checked /> ↔️ कम छात्र होने पर बराबर फैलाएं (Auto-Spread)
+          </label>
+        </div>
+        <div id="seating-alert"></div>
+      </div>
+
+      <div class="card" id="duty-preview-card" style="display:none">
+        <div class="card-header">
+          <div class="card-title">👨‍🏫 कक्ष-वार वीक्षक ड्यूटी चार्ट (RBSE प्रपत्र-22 नियम सहित)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="rotateDutyRoster()">🔄 ड्यूटी रोटेट करें</button>
+            <button class="btn btn-primary btn-sm" onclick="logCurrentDutyToStaff()">📌 आज की ड्यूटी लॉग में सेव करें</button>
+            <button class="btn btn-success btn-sm" onclick="switchTab(5);renderPrintReport('duty');">🖨️ ड्यूटी आदेश प्रिंट</button>
+          </div>
+        </div>
+        <div id="duty-preview-body"></div>
+      </div>
+
+      <div id="seating-visual-container"></div>
+    </section>
+
+    <!-- ==================== TAB 5: PRINT DESK ==================== -->
+    <section id="tab-5" class="tab-pane">
+      <details class="guide-box no-print">
+        <summary>💡 इस टैब के निर्देश (How to Use — प्रिंट व रिपोर्ट डेस्क — 11 प्रपत्र)</summary>
+        <div class="guide-content">
+          <ul>
+            <li>सभी <b>11 आधिकारिक A4 प्रपत्र</b> तैयार हैं—जिनमें गोप. प्रपत्र-22 की <b>वीक्षक निर्देश पावती शीट</b>, बोर्ड के अनिवार्य नियम-नोट्स और गणित (009) के दिन <b>ग्राफ पेपर अलर्ट</b> स्वतः शामिल हैं।</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="card no-print">
+        <div class="card-header">
+          <div class="card-title">🖨️ आधिकारिक बोर्ड प्रिंट डेस्क (Print Desk — A4)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="print-color-mode" style="width:190px;min-height:38px" onchange="toggleBWMode()">
+              <option value="color">🎨 Balanced Color प्रिंट</option>
+              <option value="bw">⚫ Monochrome (B/W) प्रिंट</option>
+            </select>
+            <button class="btn btn-success" onclick="window.print()">🖨️ अभी प्रिंट करें (Print A4)</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="renderPrintReport('master')">📋 1. समेकित मास्टर चार्ट</button>
+          <button class="btn btn-outline btn-sm" onclick="renderPrintReport('door')">🚪 2. कक्ष-वार डोर स्लिप</button>
+          <button class="btn btn-outline btn-sm" onclick="renderPrintReport('sign')">✍️ 3. दैनिक हस्ताक्षर व उ.पु. शीट</button>
+          <button class="btn btn-outline btn-sm" onclick="renderPrintReport('stickers')">🏷️ 4. डेस्क रोल नंबर स्टिकर</button>
+          <button class="btn btn-outline btn-sm" onclick="renderPrintReport('answerbook')">📘 5. उत्तर-पुस्तिका लेखा-जोखा</button>
+          <button class="btn btn-outline btn-sm" onclick="renderPrintReport('absentee')">🚫 6. अनुपस्थित सूची (वर्ण मुद्रा)</button>
+          <button class="btn btn-outline btn-sm" onclick="renderPrintReport('toilet')">🚶 7. टॉयलेट/पानी आउट-पास</button>
+          <button class="btn btn-outline btn-sm" onclick="renderPrintReport('admit')">🪪 8. बिना प्रवेश-पत्र रजिस्टर</button>
+          <button class="btn btn-primary btn-sm" onclick="renderPrintReport('duty')">📜 9. वीक्षक ड्यूटी आदेश</button>
+          <button class="btn btn-primary btn-sm" onclick="renderPrintReport('receipt22')">📑 10. वीक्षक निर्देश पावती (प्रपत्र-22)</button>
+          <button class="btn btn-success btn-sm" onclick="renderPrintReport('onduty')">🎓 11. ऑन-ड्यूटी / कार्यमुक्ति प्रमाण-पत्र</button>
+        </div>
+      </div>
+
+      <div id="print-output">
+        <div style="text-align:center;padding:40px;color:var(--slate-500)">
+          कृपया पहले <b>सीटिंग व ड्यूटी</b> टैब से सीटिंग तैयार करें, फिर ऊपर किसी भी रिपोर्ट बटन पर क्लिक करें।
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modular JavaScript Files -->
+  <script src="js/core.js"></script>
+  <script src="js/schools.js"></script>
+  <script src="js/rooms_staff.js"></script>
+  <script src="js/seating.js"></script>
+  <script src="js/print.js"></script>
+
+  <!-- GOOGLE SHEET STEP-BY-STEP GUIDE POPUP MODAL -->
+  <div id="gsheet-guide-modal" class="gsheet-modal-backdrop" style="display:none" onclick="closeGSheetGuideModal(event)" role="dialog" aria-modal="true" aria-labelledby="gsheet-guide-title">
+    <div class="gsheet-modal-box" onclick="event.stopPropagation()">
+      <div class="gsheet-modal-head">
+        <div id="gsheet-guide-title" style="font-size:15px;font-weight:800">📘 Google Sheet से स्टाफ डेटा बनाने, शेयर करने व सिंक करने की सरल गाइड</div>
+        <button type="button" class="btn btn-outline btn-sm gsheet-close-btn" style="background:#fff;color:#0f172a;border:none" onclick="closeGSheetGuideModal(event)">✕ बंद करें</button>
+      </div>
+      <div class="gsheet-modal-body">
+        <div class="gsheet-step">
+          <div class="gsheet-step-num">1</div>
+          <div>
+            <div class="gsheet-step-title">पहले निर्धारित Excel/CSV टेम्पलेट डाउनलोड करें</div>
+            <div class="gsheet-step-desc">इस टेम्पलेट में सभी 9 जरूरी कॉलम (EmployeeID, Name, Post, SubjectCode, PostingSchool, Mobile, Email, Role, RelativeInExam) पहले से सही क्रम में बने हैं।</div>
+            <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px" onclick="downloadStaffTemplateCSV()">📥 अभी टेम्पलेट डाउनलोड करें (.csv)</button>
+          </div>
+        </div>
+
+        <div class="gsheet-step">
+          <div class="gsheet-step-num">2</div>
+          <div>
+            <div class="gsheet-step-title">नई Google Sheet बनाएँ और टेम्पलेट अपलोड कर फॉर्मेट तैयार करें</div>
+            <div class="gsheet-step-desc">
+              • नीचे दिए बटन से नई Google Sheet खोलें: <a href="https://sheets.new" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;text-decoration:underline">https://sheets.new</a> (अपने Gmail से लॉग-इन रखें)।<br/>
+              • ऊपर मेनू में <b>File → Import → Upload</b> पर क्लिक करें।<br/>
+              • डाउनलोड की हुई <code>RBSE_Staff_Master_Template.csv</code> फ़ाइल चुनें → <b>Replace spreadsheet</b> चुनकर <b>Import data</b> दबाएँ।<br/>
+              • अब आपका पूरा फॉर्मेट अपने-आप Google Sheet में तैयार हो जाएगा।
+            </div>
+          </div>
+        </div>
+
+        <div class="gsheet-step">
+          <div class="gsheet-step-num">3</div>
+          <div>
+            <div class="gsheet-step-title">ओनरशिप व शेयरिंग सेटिंग (ताकि सभी शिक्षक/क्लर्क आसानी से एडिट कर सकें)</div>
+            <div class="gsheet-step-desc">
+              • शीट के ऊपर दाईं ओर नीले रंग का <b>Share</b> बटन दबाएँ।<br/>
+              • <b>General access</b> सेक्शन में <b>Restricted</b> को बदलकर <b>Anyone with the link</b> चुनें।<br/>
+              • उसके ठीक दाईं ओर <b>Viewer</b> को बदलकर <b>Editor</b> चुनें (ताकि लिंक पाने वाला हर व्यक्ति इसमें अपना डेटा भर/एडिट कर सके)।<br/>
+              • अब <b>Copy link</b> दबाकर यह लिंक स्टाफ/क्लर्क को WhatsApp पर शेयर करें।<br/>
+              <span style="color:#92400e;font-weight:600">💡 टिप:</span> डेटा पूरा भर जाने के बाद सुरक्षित रखने हेतु वापस <b>Editor → Viewer</b> कर सकते हैं (ओनरशिप हमेशा आपके Gmail के पास सुरक्षित रहती है)।
+            </div>
+          </div>
+        </div>
+
+        <div class="gsheet-step">
+          <div class="gsheet-step-num">4</div>
+          <div>
+            <div class="gsheet-step-title">ऐप में लाइव लिंक पेस्ट कर 1-क्लिक सिंक करें</div>
+            <div class="gsheet-step-desc">
+              • Google Sheet में <b>File → Share → Publish to web</b> खोलें।<br/>
+              • पहले बॉक्स में <b>Entire Document</b> (या अपनी शीट) और दूसरे बॉक्स में <b>Web page</b> की जगह <b>Comma-separated values (.csv)</b> चुनें।<br/>
+              • <b>Publish</b> दबाएँ और मिला हुआ <code>...pub?output=csv</code> लिंक कॉपी करें।<br/>
+              • इस लिंक को ऐप के Google Sheet बॉक्स में पेस्ट करके <b>🔄 Google Sheet से सिंक करें</b> दबाएँ — सारा स्टाफ डेटा एक क्लिक में आ जाएगा!
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="gsheet-modal-foot">
+        <a href="https://sheets.new" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none">📊 नई Google Sheet खोलें (sheets.new)</a>
+        <button type="button" class="btn btn-outline btn-sm gsheet-close-btn" onclick="closeGSheetGuideModal(event)">समझ गया, बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
